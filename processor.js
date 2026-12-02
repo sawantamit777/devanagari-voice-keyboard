@@ -13,7 +13,12 @@
   var B_START = '(?<=^|[\\s' + PUNCT + '])';
   var B_END = '(?=$|[\\s' + PUNCT + '])';
   var MARK = 'चि(?:न्ह|ह्न)';          // चिन्ह / चिह्न — recogniser returns both spellings
-  var FULLSTOP = '';             // placeholder → "।" (mr/hi) or "." (en)
+  // Commands first become private-use placeholders, so the punctuation the recogniser
+  // adds on its own (Chrome/Gboard auto-punctuation: "आहे. पूर्णविराम.") can be told
+  // apart from what the user dictated, and dropped next to it.
+  var FULLSTOP = '';             // → "।" (mr/hi) or "." (en)
+  var PH = { '?': '', '!': '', ',': '', '\n': '' };
+  var AUTO = '[.।,!?]';                // punctuation the recogniser may insert itself
 
   var RULES = [
     { name: 'question',
@@ -63,9 +68,14 @@
     if (clear) text = text.replace(CLEAR_ALL, ' ').trim();
 
     COMPILED.forEach(function (r) {
-      text = text.replace(r.re, ' ' + r.out + ' ');
+      text = text.replace(r.re, ' ' + (PH[r.out] || r.out) + ' ');
     });
+    // Drop recogniser punctuation touching a dictated mark: "आहे. ।." → "आहे ।"
+    text = text
+      .replace(new RegExp(AUTO + '+\\s*(?=[\\uE000-\\uE003])', 'g'), '')
+      .replace(new RegExp('([\\uE000-\\uE004])\\s*' + AUTO + '+', 'g'), '$1');
     text = text.split(FULLSTOP).join(en ? '.' : '।');
+    Object.keys(PH).forEach(function (k) { text = text.split(PH[k]).join(k); });
 
     text = text
       .replace(/[ \t]+([।॥,.?!:;])/g, '$1')   // no space before punctuation

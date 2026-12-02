@@ -144,7 +144,7 @@ In the web app, tick **⚙ Settings → Phase 2 → Show Chrome extension** to s
 
 ## 6. Test checklist
 
-**Automated:** `node tests/processor.test.js` should print `✓ 31 checks passed`.
+**Automated:** `node tests/processor.test.js` should print `✓ 37 checks passed`.
 
 **Manual (Chrome on Android + a laptop):**
 

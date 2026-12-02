@@ -1,6 +1,6 @@
 /* Devanagari Voice Keyboard — service worker.
  * Bump VERSION whenever you change any app file so phones pick up the update. */
-var VERSION = 'dvk-v1.0.0';
+var VERSION = 'dvk-v1.0.1';
 var FONT_CACHE = 'dvk-fonts-v1';
 var SHELL = [
   './',

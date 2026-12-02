@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Devanagari Voice Keyboard</title>
+  <meta name="description" content="Speak Marathi or Hindi and get Devanagari text — copy, share, or send to WhatsApp.">
+  <meta name="theme-color" content="#3346c4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Mukta:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Set theme before first paint (no flash).
+    (function () {
+      var t;
+      try { t = JSON.parse(localStorage.getItem('dvk.theme')); } catch (e) {}
+      if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Devanagari Voice Keyboard</h1>
+      <small>देवनागरी व्हॉइस कीबोर्ड</small>
+    </div>
+    <div class="top-actions">
+      <button id="installBtn" class="icon-btn" type="button" hidden title="Install app">⤓</button>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Dark / light">🌙</button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings · सेटिंग्ज">⚙</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <main>
+    <div class="langs" role="radiogroup" aria-label="Language · भाषा">
+      <button class="chip" type="button" role="radio" data-lang="mr-IN" lang="mr">मराठी</button>
+      <button class="chip" type="button" role="radio" data-lang="hi-IN" lang="hi">हिंदी</button>
+      <button class="chip" type="button" role="radio" data-lang="en-IN" lang="en">English</button>
+    </div>
+
+    <section class="mic-wrap">
+      <button id="mic" class="mic" type="button" aria-pressed="false" aria-label="Start dictation">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/>
+          <path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/><path d="M8.5 21.5h7"/>
+        </svg>
+      </button>
+      <span id="micLabel" class="mic-label">बोला · Speak</span>
+      <p id="status" class="status" aria-live="polite"></p>
+    </section>
+
+    <section class="editor">
+      <textarea id="text" lang="mr" spellcheck="false" autocomplete="off" autocapitalize="off"
+        aria-label="Dictated text" placeholder="इथे तुमचा मजकूर दिसेल… · Your text appears here…"></textarea>
+      <div id="interim" class="interim" aria-live="polite"></div>
+    </section>
+
+    <div class="actions" role="toolbar" aria-label="Actions">
+      <button class="act" type="button" data-act="copy"><span class="i">⧉</span>Copy</button>
+      <button class="act" type="button" data-act="clear"><span class="i">✕</span>Clear</button>
+      <button class="act" type="button" data-act="undo"><span class="i">↶</span>Undo</button>
+      <button class="act" type="button" data-act="share"><span class="i">⇪</span>Share</button>
+      <button class="act" type="button" data-act="download"><span class="i">⤓</span>.txt</button>
+      <button class="act wa" type="button" data-act="whatsapp"><span class="i">✆</span>WhatsApp</button>
+    </div>
+
+    <div class="helpers" role="toolbar" aria-label="Devanagari helper keys">
+      <button class="key" type="button" data-ins="।" title="Danda / पूर्णविराम">।</button>
+      <button class="key" type="button" data-ins="॥" title="Double danda">॥</button>
+      <button class="key" type="button" data-ins="ं" title="Anusvara">◌ं</button>
+      <button class="key" type="button" data-ins="ः" title="Visarga">◌ः</button>
+      <button class="key" type="button" data-ins="ँ" title="Chandrabindu">◌ँ</button>
+      <button class="key" type="button" data-ins="्" title="Halant / virama">◌्</button>
+      <button class="key" type="button" data-ins="़" title="Nukta">◌़</button>
+      <button class="key" type="button" data-ins="ऱ" title="Eyelash ra">ऱ</button>
+      <button class="key" type="button" data-ins="ळ" title="La">ळ</button>
+      <button class="key" type="button" data-ins="ॲ" title="Marathi short a">ॲ</button>
+      <button class="key" type="button" data-ins="ऑ" title="O (English sounds)">ऑ</button>
+    </div>
+
+    <p class="privacy">
+      🔒 आवाज ओळखण्यासाठी तुमचा आवाज ब्राउझरच्या ऑनलाइन सेवेला (Chrome: Google) पाठवला जातो — इंटरनेट आवश्यक.<br>
+      Web Speech sends your audio to the browser's speech service (Google in Chrome) — internet required.
+    </p>
+  </main>
+
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog" class="settings">
+      <header><h2 id="settingsTitle">सेटिंग्ज · Settings</h2>
+        <button class="icon-btn" value="close" aria-label="Close">✕</button></header>
+
+      <fieldset>
+        <legend>अंक · Digits</legend>
+        <label class="opt"><input type="radio" name="digits" value="western"> 123 (Western)</label>
+        <label class="opt"><input type="radio" name="digits" value="devanagari"> १२३ (देवनागरी)</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>मजकूर · Text</legend>
+        <label class="opt"><input type="checkbox" name="autoSpace"> वाक्यांमध्ये आपोआप जागा · Auto-space between phrases</label>
+        <label class="opt"><input type="checkbox" name="autoEnd"> प्रत्येक वाक्याशेवटी “।” · End each phrase with “।”</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Phase 2 (beta)</legend>
+        <label class="opt"><input type="checkbox" name="showExtension"> Show Chrome extension (type into Gmail, WhatsApp Web, Docs)</label>
+        <div id="extInfo" class="ext-info" hidden>
+          <p>The extension adds <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> on any website: it dictates straight into the focused text box, using the same languages and spoken commands.</p>
+          <ol>
+            <li>Download this project from GitHub (<b>Code → Download ZIP</b>) and unzip it.</li>
+            <li>Open <code>chrome://extensions</code> → turn on <b>Developer mode</b> → <b>Load unpacked</b> → pick the <code>extension</code> folder.</li>
+            <li>Click into a text box, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>, allow the microphone once for that site. <kbd>Esc</kbd> or the shortcut again stops.</li>
+          </ol>
+          <p class="muted">If the shortcut does nothing, set another one at <code>chrome://extensions/shortcuts</code>.</p>
+        </div>
+      </fieldset>
+
+      <details class="cmds">
+        <summary>बोलून आदेश · Spoken commands</summary>
+        <table>
+          <thead><tr><th>Say</th><th>Gives</th></tr></thead>
+          <tbody>
+            <tr><td>पूर्णविराम · पूर्ण विराम · full stop</td><td>। <span class="muted">(English: .)</span></td></tr>
+            <tr><td>स्वल्पविराम · अल्पविराम · comma</td><td>,</td></tr>
+            <tr><td>प्रश्नचिन्ह · प्रश्नवाचक · question mark</td><td>?</td></tr>
+            <tr><td>उद्गारचिन्ह · exclamation mark</td><td>!</td></tr>
+            <tr><td>नवी ओळ · नई लाइन · नई पंक्ति · new line</td><td>↵ new line</td></tr>
+            <tr><td>सगळं पुसा · सब मिटाओ · clear all</td><td>Clear (asks first)</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="processor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
